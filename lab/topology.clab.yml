@@ -28,15 +28,10 @@ topology:
     sw1:
       kind: linux
       image: alpine:latest
+      binds:
+        - ../scripts/configure_sw1.sh:/usr/local/bin/configure-sw1.sh:ro
       exec:
         - apk add --no-cache iproute2
-        - ip link set br0 type bridge vlan_filtering 1
-        - bridge vlan del dev dut1eth1 vid 1
-        - bridge vlan del dev dut2eth1 vid 1
-        - bridge vlan add dev dut1eth1 vid 10
-        - bridge vlan add dev dut1eth1 vid 20
-        - bridge vlan add dev dut2eth1 vid 10
-        - bridge vlan add dev dut2eth1 vid 20
     "br0|sw1":
       kind: bridge
       network-mode: container:sw1

@@ -51,6 +51,7 @@ Phase 2: Layer 2 laboratory
 - The Alpine sw1 container lacked the bridge command until iproute2 was installed
 - Incremental deploy failed to create the namespaced bridge while recreating sw1; full reconfigure succeeded
 - Startup commands install iproute2 from Alpine repositories at each recreation, requiring package availability
+- First GitHub Actions run failed the lab check: sw1 exec ran before the namespaced bridge and ports appeared; bridge configuration now waits for them, pending a new CI run
 
 ## Next action
 - Run the workflow on GitHub, then begin a Python-based bridge VLAN check
