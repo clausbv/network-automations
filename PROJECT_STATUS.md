@@ -1,7 +1,8 @@
 # Project Status
 
 ## Current phase
-Phase 2: Layer 2 laboratory
+Phase 3: DHCP (manual DHCPv4 verification)
+
 
 ## Completed
 - Verified Ubuntu 26.04.1 LTS on WSL2
@@ -33,10 +34,15 @@ Phase 2: Layer 2 laboratory
 - Recreated the lab with `containerlab deploy -t lab/topology.clab.yml --reconfigure`; all startup commands reported success
 - Verified VLAN 10 connectivity from dut1 eth1.10 to dut2 10.10.10.2 with 3/3 ping replies after recreation
 - Added GitHub Actions workflow for Ruff, future unit tests, and a fresh Containerlab VLAN connectivity check
+- Added reusable get_vlans() and pytest integration checks for VLANs 10 and 20. Both tests passed locally, as reported by the learner.
+- Published the VLAN integration tests to GitHub main in commit 33f6049.
+- Verified VLAN 10 membership on sw1 port dut1eth1 with pytest (1 passed in 0.29s, as reported by the learner).
+- Manually added tagged VLAN 30 to dut1eth1 in the running lab with `docker exec sw1 bridge vlan add dev dut1eth1 vid 30`. A follow-up `docker exec sw1 bridge vlan show dev dut1eth1` showed VLANs 10, 20, and 30. VLAN 30 removal is pending.
+
+- Verified manually, as reported by the learner: Kea on dut1 leased 10.10.10.100/24 to dut2 on eth1.10 for 600 seconds. The client output confirmed the address was applied.
 
 ## Pending
 - Verify VLAN 20 connectivity after recreation
-- Begin Python-based network automation and tests
 - Run the GitHub Actions workflow after pushing the project to a GitHub repository
 
 ## Technical decisions
@@ -51,7 +57,8 @@ Phase 2: Layer 2 laboratory
 - The Alpine sw1 container lacked the bridge command until iproute2 was installed
 - Incremental deploy failed to create the namespaced bridge while recreating sw1; full reconfigure succeeded
 - Startup commands install iproute2 from Alpine repositories at each recreation, requiring package availability
-- First GitHub Actions run failed the lab check: sw1 exec ran before the namespaced bridge and ports appeared; bridge configuration now waits for them, pending a new CI run
+- First GitHub Actions run reached the VLAN check, but both switch ports still had only default VLAN 1. Switch VLAN configuration now runs explicitly after lab deployment; pending verification in CI
 
 ## Next action
-- Run the workflow on GitHub, then begin a Python-based bridge VLAN check
+- Save the working Kea configuration and validate one additional DHCP client on VLAN 10 before scaling to ten.
+- Run the updated workflow on GitHub and inspect VLAN 10/20 membership and connectivity
