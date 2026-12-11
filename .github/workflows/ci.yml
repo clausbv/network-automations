@@ -48,6 +48,21 @@ jobs:
         run: sudo docker exec sw1 sh /usr/local/bin/configure-sw1.sh
       - name: Check VLAN connectivity
         run: sudo bash scripts/ci_lab_check.sh
+      - name: Install Kea on dut1
+        run: sudo docker exec dut1 apk add --no-cache kea-dhcp4
+      - name: Copy Kea configuration to dut1
+        run: sudo docker cp lab/configs/kea-dhcp4.conf dut1:/tmp/kea-dhcp4.conf
+      - name: Start Kea on dut1
+        run: |
+          sudo docker exec dut1 mkdir -p /run/kea
+          sudo docker exec dut1 kea-dhcp4 -t /tmp/kea-dhcp4.conf
+          sudo docker exec -d dut1 kea-dhcp4 -c /tmp/kea-dhcp4.conf
+      - name: Request DHCP lease on dut2
+        run: |
+          sudo docker exec dut2 ip addr del 10.10.10.2/24 dev eth1.10
+          sudo docker exec dut2 busybox udhcpc -i eth1.10 -n -q
+          sudo docker exec dut2 ip -4 -br addr show dev eth1.10 |
+            grep -E '[[:space:]]10\.10\.10\.(1[0-4][0-9]|150)/24([[:space:]]|$)'
       - name: Clean up lab
         if: always()
         run: |
